@@ -59,6 +59,25 @@
       transition: all 0.4s ease;
     }
 
+    /* Botón flotante de música */
+    #music-btn {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 6px 16px rgba(201, 24, 74, 0.2);
+      font-size: 1.15rem;
+      cursor: pointer;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
     h1, h2 {
       font-family: 'Playfair Display', serif;
       color: var(--primary-dark);
@@ -227,6 +246,10 @@
 </head>
 <body>
 
+  <!-- MÚSICA DE FONDO -->
+  <audio id="bg-music" src="musica.mp3" loop preload="auto"></audio>
+  <button id="music-btn" onclick="toggleMusic()" aria-label="Controlar música">🔊</button>
+
   <div class="card">
     <!-- PANTALLA 1: BIENVENIDA -->
     <div id="screen-1" class="screen active">
@@ -280,6 +303,34 @@
   </div>
 
   <script>
+    // ==========================================
+    // CONTROL DE MÚSICA DE FONDO
+    // ==========================================
+    const bgMusic = document.getElementById('bg-music');
+    const musicBtn = document.getElementById('music-btn');
+    let userMuted = false;
+
+    function playBackgroundMusic() {
+      if (userMuted) return;
+      bgMusic.volume = 0.55;
+      bgMusic.play().then(() => {
+        musicBtn.style.display = 'flex';
+        musicBtn.textContent = '🔊';
+      }).catch(() => {});
+    }
+
+    function toggleMusic() {
+      if (bgMusic.paused) {
+        userMuted = false;
+        bgMusic.play();
+        musicBtn.textContent = '🔊';
+      } else {
+        userMuted = true;
+        bgMusic.pause();
+        musicBtn.textContent = '🔇';
+      }
+    }
+
     // ==========================================
     // TUS FOTOS, VIDEO Y DEDICATORIAS
     // ==========================================
@@ -342,6 +393,7 @@
     let goalPartner = null;
 
     function startGame() {
+      playBackgroundMusic();
       showScreen(2);
       resetRunner();
     }
@@ -632,6 +684,10 @@
         imgEl.style.display = 'none';
         vidEl.style.display = 'block';
         vidEl.src = m.file;
+
+        // Pausa la música mientras el video se reproduce
+        vidEl.onplay = () => { bgMusic.pause(); };
+        vidEl.onended = () => { playBackgroundMusic(); };
       } else {
         vidEl.style.display = 'none';
         imgEl.style.display = 'block';
@@ -646,6 +702,7 @@
 
     function nextMemory() {
       document.getElementById('memory-video').pause();
+      playBackgroundMusic();
       currentMemory++;
       if (currentMemory < memories.length) {
         loadMemory(currentMemory);
@@ -682,6 +739,7 @@
 
     // Celebración final
     function acceptProposal() {
+      playBackgroundMusic();
       showScreen(5);
       for (let i = 0; i < 45; i++) {
         setTimeout(createFallingHeart, i * 90);
